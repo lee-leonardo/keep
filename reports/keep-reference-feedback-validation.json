@@ -1,0 +1,355 @@
+{
+  "cases": {
+    "baseline": {
+      "author_reference_coverage": {
+        "counts": "missing_reference",
+        "graphs": "missing_reference",
+        "histories": "missing_reference",
+        "rollup": "missing_reference"
+      },
+      "boundaries": {
+        "counts": "equal",
+        "graphs": "equal",
+        "histories": "equal",
+        "rollup": "equal"
+      },
+      "exit_code": 0,
+      "harness_source": {
+        "__init__.py": "e442cf6633efee3db5e23a09c62d28c819cec0eb11e8149754da1d3e965a6872",
+        "__main__.py": "cd25eb87f304b345b5dfe6065e62dd2188d10cb011e521fb1ed571d786548345",
+        "bundle.py": "49a05a20e0bb9ea9918d6d59fa4e352a175f992733f7e3f0baf53fef36686be3",
+        "compare.py": "2d191eb54db50d3d69f4734a51ad321ce4f089a275daca33d89d8e2b798452c1",
+        "execute_notebook.py": "217416247366fbcb8464169d5d03ecbd0d2482c088638e795a5910019aacb281",
+        "fixture.py": "516f5072e07b6c5fe86ae46132f5fb1d7c95bab46ec628e95cc2cbc2694d98db",
+        "notebook.py": "c4cb20d95dbe97b4a8506b6e3f8375c59724759eed8df93f3b2fb4c2c7239194",
+        "provenance.py": "b197a0d174ebebb7eee5007412ebe754b287566a3ad9ae436b5445a098a0ed42",
+        "pyhealth_adapter.py": "e6903c3adb9c3b2c12480b4257954b565f8697fff24afdda2eebf77b4d4f773e",
+        "requirements-notebook.lock": "8701ad5997515966ef93344458e215d370ac0f922e660ab6fa384d93f52ff342",
+        "runner.py": "fb9b2946fb6fe8ef6389193e701f67dbced0796dea83b785c95c0011f4695541"
+      },
+      "input_sha256": {
+        "CONCEPT.csv": "7f914515cf96fe76dbf28c2a78e97dc4f9e3b4cca56042ce78d227fc55954ba9",
+        "CONCEPT_ANCESTOR.csv": "f7b7aacfb5c74e1e59fcf3847b136dc5a85e575b7d5db66419e8ba158b1d18d6",
+        "CONCEPT_RELATIONSHIP.csv": "b362cb6c4c9c6af2af3871b32e38726c362aac5f10ffeedbb0f552469d949017",
+        "VOCABULARY.csv": "5869a4ff8f636cf067f02fe980ede80eed5039d22b30195af738bc20a6720639",
+        "condition_occurrence.csv": "6804cf70ac2b8a37bf7c1820d1b24f03c039f26b80e8b2ee37e214a48292a301",
+        "death.csv": "502f6000e0a576384e6f4b9227f32640a9faea27e4a8923a4e89917bea7fb8e7",
+        "person.csv": "7268353b18ed8b239f86ee7b0e10be4b866b648213e77465d28ac46100e16e8e",
+        "visit_occurrence.csv": "b3420f8e9e3042375f96c0d6460c1a7700e7de4fa955b8a70284f005af58bf84"
+      },
+      "keep_source": {
+        "checkout_head": "89cb4823212d1a89cd57bb717731b68e7f10c789",
+        "executed_source_files": {
+          "keep_reference/__init__.py": "0247e4f866c874b4987c6b3f2a130a53a6284029ec4b42d9fd5ace4dec9af9f6",
+          "keep_reference/bundle.py": "030487cb54b590a86975e103bf439acdfbfee288e84307562ebd07d511131b33",
+          "keep_reference/config.py": "729a72974a32e9233a9b5c1f41f84dae2084ce12c88ce505082f6e4469452c82",
+          "keep_reference/counts.py": "6da114440f3f3152bd284ca7257fc66fec04161c344266ccf4009517e163cb9a",
+          "keep_reference/histories.py": "2edf1dc803135cafa93ac547bf2c3641ca5c91a091920393b65a4472647bc8a0",
+          "keep_reference/io.py": "0108a020ef46584a9a97e15c5f7a93c046e8925d8f78c0e6578147ff5cf1f6f8",
+          "keep_reference/ontology.py": "df6cdc615aac25bb046967766ad697bd925789f2287ef2e6470936a086802c1a",
+          "keep_reference/pipeline.py": "288d34a974f67a5438fb6085c93fc0ab868e9637615d295088872481c4c3cf41",
+          "keep_reference/rollup.py": "e00dc215dfbe2b8dbe7e6ae91dc48ffff74e79ef2ffb7bdafaebb1f50a4ceef2"
+        },
+        "module": "keep_reference",
+        "released_base": "89cb4823212d1a89cd57bb717731b68e7f10c789",
+        "relevant_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_files": {
+          "keep_reference/__init__.py": "0247e4f866c874b4987c6b3f2a130a53a6284029ec4b42d9fd5ace4dec9af9f6",
+          "keep_reference/__main__.py": "2942e31f8bb29fc0bbea50e79cd7ff3b6f7110f4723126cdc89b7b4986586fb5",
+          "keep_reference/bundle.py": "030487cb54b590a86975e103bf439acdfbfee288e84307562ebd07d511131b33",
+          "keep_reference/config.py": "729a72974a32e9233a9b5c1f41f84dae2084ce12c88ce505082f6e4469452c82",
+          "keep_reference/counts.py": "6da114440f3f3152bd284ca7257fc66fec04161c344266ccf4009517e163cb9a",
+          "keep_reference/fixture.py": "02031c05287373dfb8600a741a724b2a130c144c0308f7b270a9dfcf5784c38b",
+          "keep_reference/histories.py": "2edf1dc803135cafa93ac547bf2c3641ca5c91a091920393b65a4472647bc8a0",
+          "keep_reference/io.py": "0108a020ef46584a9a97e15c5f7a93c046e8925d8f78c0e6578147ff5cf1f6f8",
+          "keep_reference/ontology.py": "df6cdc615aac25bb046967766ad697bd925789f2287ef2e6470936a086802c1a",
+          "keep_reference/pipeline.py": "288d34a974f67a5438fb6085c93fc0ab868e9637615d295088872481c4c3cf41",
+          "keep_reference/rollup.py": "e00dc215dfbe2b8dbe7e6ae91dc48ffff74e79ef2ffb7bdafaebb1f50a4ceef2"
+        },
+        "source_sha256": "e15c3450ccb1af475280183fb1451197fd158433538b77b15993352e4aed488a",
+        "untracked_source_files": [
+          "keep_reference/__init__.py",
+          "keep_reference/__main__.py",
+          "keep_reference/bundle.py",
+          "keep_reference/config.py",
+          "keep_reference/counts.py",
+          "keep_reference/fixture.py",
+          "keep_reference/histories.py",
+          "keep_reference/io.py",
+          "keep_reference/ontology.py",
+          "keep_reference/pipeline.py",
+          "keep_reference/rollup.py"
+        ]
+      },
+      "mapping_contract": {
+        "icd_source_validity": "include_retired_sources",
+        "maps_to_validity": "blank_invalid_reason",
+        "target_classification_stage": "rollup",
+        "target_eligibility": "all_positive_maps_to_target_ids",
+        "version": "keep-reference-raw-mapping-v2"
+      },
+      "runtime": {
+        "packages": {
+          "dask": "2026.8.0",
+          "narwhals": "2.28.0",
+          "nbclient": "0.11.0",
+          "numpy": "2.3.5",
+          "polars": "1.35.2",
+          "pyhealth": "2.1.0",
+          "torch": "2.15.0"
+        },
+        "python": "3.12.12"
+      },
+      "status": "equal",
+      "timestamp_contract": {
+        "excess_fractional_precision": "reject_before_parsing",
+        "precision": "microseconds",
+        "timezone": "naive_only"
+      }
+    },
+    "noncondition_and_invalid_targets": {
+      "author_reference_coverage": {
+        "counts": "missing_reference",
+        "graphs": "missing_reference",
+        "histories": "missing_reference",
+        "rollup": "missing_reference"
+      },
+      "boundaries": {
+        "counts": "equal",
+        "graphs": "equal",
+        "histories": "equal",
+        "rollup": "equal"
+      },
+      "exit_code": 0,
+      "harness_source": {
+        "__init__.py": "e442cf6633efee3db5e23a09c62d28c819cec0eb11e8149754da1d3e965a6872",
+        "__main__.py": "cd25eb87f304b345b5dfe6065e62dd2188d10cb011e521fb1ed571d786548345",
+        "bundle.py": "49a05a20e0bb9ea9918d6d59fa4e352a175f992733f7e3f0baf53fef36686be3",
+        "compare.py": "2d191eb54db50d3d69f4734a51ad321ce4f089a275daca33d89d8e2b798452c1",
+        "execute_notebook.py": "217416247366fbcb8464169d5d03ecbd0d2482c088638e795a5910019aacb281",
+        "fixture.py": "516f5072e07b6c5fe86ae46132f5fb1d7c95bab46ec628e95cc2cbc2694d98db",
+        "notebook.py": "c4cb20d95dbe97b4a8506b6e3f8375c59724759eed8df93f3b2fb4c2c7239194",
+        "provenance.py": "b197a0d174ebebb7eee5007412ebe754b287566a3ad9ae436b5445a098a0ed42",
+        "pyhealth_adapter.py": "e6903c3adb9c3b2c12480b4257954b565f8697fff24afdda2eebf77b4d4f773e",
+        "requirements-notebook.lock": "8701ad5997515966ef93344458e215d370ac0f922e660ab6fa384d93f52ff342",
+        "runner.py": "fb9b2946fb6fe8ef6389193e701f67dbced0796dea83b785c95c0011f4695541"
+      },
+      "input_sha256": {
+        "CONCEPT.csv": "7f914515cf96fe76dbf28c2a78e97dc4f9e3b4cca56042ce78d227fc55954ba9",
+        "CONCEPT_ANCESTOR.csv": "f7b7aacfb5c74e1e59fcf3847b136dc5a85e575b7d5db66419e8ba158b1d18d6",
+        "CONCEPT_RELATIONSHIP.csv": "c5f71304e16351fb5553034c17575188e56403f13343d46c523d3ef089641754",
+        "VOCABULARY.csv": "5869a4ff8f636cf067f02fe980ede80eed5039d22b30195af738bc20a6720639",
+        "condition_occurrence.csv": "6804cf70ac2b8a37bf7c1820d1b24f03c039f26b80e8b2ee37e214a48292a301",
+        "death.csv": "502f6000e0a576384e6f4b9227f32640a9faea27e4a8923a4e89917bea7fb8e7",
+        "person.csv": "7268353b18ed8b239f86ee7b0e10be4b866b648213e77465d28ac46100e16e8e",
+        "visit_occurrence.csv": "b3420f8e9e3042375f96c0d6460c1a7700e7de4fa955b8a70284f005af58bf84"
+      },
+      "keep_source": {
+        "checkout_head": "89cb4823212d1a89cd57bb717731b68e7f10c789",
+        "executed_source_files": {
+          "keep_reference/__init__.py": "0247e4f866c874b4987c6b3f2a130a53a6284029ec4b42d9fd5ace4dec9af9f6",
+          "keep_reference/bundle.py": "030487cb54b590a86975e103bf439acdfbfee288e84307562ebd07d511131b33",
+          "keep_reference/config.py": "729a72974a32e9233a9b5c1f41f84dae2084ce12c88ce505082f6e4469452c82",
+          "keep_reference/counts.py": "6da114440f3f3152bd284ca7257fc66fec04161c344266ccf4009517e163cb9a",
+          "keep_reference/histories.py": "2edf1dc803135cafa93ac547bf2c3641ca5c91a091920393b65a4472647bc8a0",
+          "keep_reference/io.py": "0108a020ef46584a9a97e15c5f7a93c046e8925d8f78c0e6578147ff5cf1f6f8",
+          "keep_reference/ontology.py": "df6cdc615aac25bb046967766ad697bd925789f2287ef2e6470936a086802c1a",
+          "keep_reference/pipeline.py": "288d34a974f67a5438fb6085c93fc0ab868e9637615d295088872481c4c3cf41",
+          "keep_reference/rollup.py": "e00dc215dfbe2b8dbe7e6ae91dc48ffff74e79ef2ffb7bdafaebb1f50a4ceef2"
+        },
+        "module": "keep_reference",
+        "released_base": "89cb4823212d1a89cd57bb717731b68e7f10c789",
+        "relevant_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_files": {
+          "keep_reference/__init__.py": "0247e4f866c874b4987c6b3f2a130a53a6284029ec4b42d9fd5ace4dec9af9f6",
+          "keep_reference/__main__.py": "2942e31f8bb29fc0bbea50e79cd7ff3b6f7110f4723126cdc89b7b4986586fb5",
+          "keep_reference/bundle.py": "030487cb54b590a86975e103bf439acdfbfee288e84307562ebd07d511131b33",
+          "keep_reference/config.py": "729a72974a32e9233a9b5c1f41f84dae2084ce12c88ce505082f6e4469452c82",
+          "keep_reference/counts.py": "6da114440f3f3152bd284ca7257fc66fec04161c344266ccf4009517e163cb9a",
+          "keep_reference/fixture.py": "02031c05287373dfb8600a741a724b2a130c144c0308f7b270a9dfcf5784c38b",
+          "keep_reference/histories.py": "2edf1dc803135cafa93ac547bf2c3641ca5c91a091920393b65a4472647bc8a0",
+          "keep_reference/io.py": "0108a020ef46584a9a97e15c5f7a93c046e8925d8f78c0e6578147ff5cf1f6f8",
+          "keep_reference/ontology.py": "df6cdc615aac25bb046967766ad697bd925789f2287ef2e6470936a086802c1a",
+          "keep_reference/pipeline.py": "288d34a974f67a5438fb6085c93fc0ab868e9637615d295088872481c4c3cf41",
+          "keep_reference/rollup.py": "e00dc215dfbe2b8dbe7e6ae91dc48ffff74e79ef2ffb7bdafaebb1f50a4ceef2"
+        },
+        "source_sha256": "e15c3450ccb1af475280183fb1451197fd158433538b77b15993352e4aed488a",
+        "untracked_source_files": [
+          "keep_reference/__init__.py",
+          "keep_reference/__main__.py",
+          "keep_reference/bundle.py",
+          "keep_reference/config.py",
+          "keep_reference/counts.py",
+          "keep_reference/fixture.py",
+          "keep_reference/histories.py",
+          "keep_reference/io.py",
+          "keep_reference/ontology.py",
+          "keep_reference/pipeline.py",
+          "keep_reference/rollup.py"
+        ]
+      },
+      "mapping_contract": {
+        "icd_source_validity": "include_retired_sources",
+        "maps_to_validity": "blank_invalid_reason",
+        "target_classification_stage": "rollup",
+        "target_eligibility": "all_positive_maps_to_target_ids",
+        "version": "keep-reference-raw-mapping-v2"
+      },
+      "runtime": {
+        "packages": {
+          "dask": "2026.8.0",
+          "narwhals": "2.28.0",
+          "nbclient": "0.11.0",
+          "numpy": "2.3.5",
+          "polars": "1.35.2",
+          "pyhealth": "2.1.0",
+          "torch": "2.15.0"
+        },
+        "python": "3.12.12"
+      },
+      "status": "equal",
+      "timestamp_contract": {
+        "excess_fractional_precision": "reject_before_parsing",
+        "precision": "microseconds",
+        "timezone": "naive_only"
+      }
+    },
+    "retired_icd_source": {
+      "author_reference_coverage": {
+        "counts": "missing_reference",
+        "graphs": "missing_reference",
+        "histories": "missing_reference",
+        "rollup": "missing_reference"
+      },
+      "boundaries": {
+        "counts": "equal",
+        "graphs": "equal",
+        "histories": "equal",
+        "rollup": "equal"
+      },
+      "exit_code": 0,
+      "harness_source": {
+        "__init__.py": "e442cf6633efee3db5e23a09c62d28c819cec0eb11e8149754da1d3e965a6872",
+        "__main__.py": "cd25eb87f304b345b5dfe6065e62dd2188d10cb011e521fb1ed571d786548345",
+        "bundle.py": "49a05a20e0bb9ea9918d6d59fa4e352a175f992733f7e3f0baf53fef36686be3",
+        "compare.py": "2d191eb54db50d3d69f4734a51ad321ce4f089a275daca33d89d8e2b798452c1",
+        "execute_notebook.py": "217416247366fbcb8464169d5d03ecbd0d2482c088638e795a5910019aacb281",
+        "fixture.py": "516f5072e07b6c5fe86ae46132f5fb1d7c95bab46ec628e95cc2cbc2694d98db",
+        "notebook.py": "c4cb20d95dbe97b4a8506b6e3f8375c59724759eed8df93f3b2fb4c2c7239194",
+        "provenance.py": "b197a0d174ebebb7eee5007412ebe754b287566a3ad9ae436b5445a098a0ed42",
+        "pyhealth_adapter.py": "e6903c3adb9c3b2c12480b4257954b565f8697fff24afdda2eebf77b4d4f773e",
+        "requirements-notebook.lock": "8701ad5997515966ef93344458e215d370ac0f922e660ab6fa384d93f52ff342",
+        "runner.py": "fb9b2946fb6fe8ef6389193e701f67dbced0796dea83b785c95c0011f4695541"
+      },
+      "input_sha256": {
+        "CONCEPT.csv": "8ac024fa5031cc723d111bdf650f087599d5c9e0a3f8da46dd1f0e75357f91c9",
+        "CONCEPT_ANCESTOR.csv": "f7b7aacfb5c74e1e59fcf3847b136dc5a85e575b7d5db66419e8ba158b1d18d6",
+        "CONCEPT_RELATIONSHIP.csv": "b362cb6c4c9c6af2af3871b32e38726c362aac5f10ffeedbb0f552469d949017",
+        "VOCABULARY.csv": "5869a4ff8f636cf067f02fe980ede80eed5039d22b30195af738bc20a6720639",
+        "condition_occurrence.csv": "6804cf70ac2b8a37bf7c1820d1b24f03c039f26b80e8b2ee37e214a48292a301",
+        "death.csv": "502f6000e0a576384e6f4b9227f32640a9faea27e4a8923a4e89917bea7fb8e7",
+        "person.csv": "7268353b18ed8b239f86ee7b0e10be4b866b648213e77465d28ac46100e16e8e",
+        "visit_occurrence.csv": "b3420f8e9e3042375f96c0d6460c1a7700e7de4fa955b8a70284f005af58bf84"
+      },
+      "keep_source": {
+        "checkout_head": "89cb4823212d1a89cd57bb717731b68e7f10c789",
+        "executed_source_files": {
+          "keep_reference/__init__.py": "0247e4f866c874b4987c6b3f2a130a53a6284029ec4b42d9fd5ace4dec9af9f6",
+          "keep_reference/bundle.py": "030487cb54b590a86975e103bf439acdfbfee288e84307562ebd07d511131b33",
+          "keep_reference/config.py": "729a72974a32e9233a9b5c1f41f84dae2084ce12c88ce505082f6e4469452c82",
+          "keep_reference/counts.py": "6da114440f3f3152bd284ca7257fc66fec04161c344266ccf4009517e163cb9a",
+          "keep_reference/histories.py": "2edf1dc803135cafa93ac547bf2c3641ca5c91a091920393b65a4472647bc8a0",
+          "keep_reference/io.py": "0108a020ef46584a9a97e15c5f7a93c046e8925d8f78c0e6578147ff5cf1f6f8",
+          "keep_reference/ontology.py": "df6cdc615aac25bb046967766ad697bd925789f2287ef2e6470936a086802c1a",
+          "keep_reference/pipeline.py": "288d34a974f67a5438fb6085c93fc0ab868e9637615d295088872481c4c3cf41",
+          "keep_reference/rollup.py": "e00dc215dfbe2b8dbe7e6ae91dc48ffff74e79ef2ffb7bdafaebb1f50a4ceef2"
+        },
+        "module": "keep_reference",
+        "released_base": "89cb4823212d1a89cd57bb717731b68e7f10c789",
+        "relevant_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "source_files": {
+          "keep_reference/__init__.py": "0247e4f866c874b4987c6b3f2a130a53a6284029ec4b42d9fd5ace4dec9af9f6",
+          "keep_reference/__main__.py": "2942e31f8bb29fc0bbea50e79cd7ff3b6f7110f4723126cdc89b7b4986586fb5",
+          "keep_reference/bundle.py": "030487cb54b590a86975e103bf439acdfbfee288e84307562ebd07d511131b33",
+          "keep_reference/config.py": "729a72974a32e9233a9b5c1f41f84dae2084ce12c88ce505082f6e4469452c82",
+          "keep_reference/counts.py": "6da114440f3f3152bd284ca7257fc66fec04161c344266ccf4009517e163cb9a",
+          "keep_reference/fixture.py": "02031c05287373dfb8600a741a724b2a130c144c0308f7b270a9dfcf5784c38b",
+          "keep_reference/histories.py": "2edf1dc803135cafa93ac547bf2c3641ca5c91a091920393b65a4472647bc8a0",
+          "keep_reference/io.py": "0108a020ef46584a9a97e15c5f7a93c046e8925d8f78c0e6578147ff5cf1f6f8",
+          "keep_reference/ontology.py": "df6cdc615aac25bb046967766ad697bd925789f2287ef2e6470936a086802c1a",
+          "keep_reference/pipeline.py": "288d34a974f67a5438fb6085c93fc0ab868e9637615d295088872481c4c3cf41",
+          "keep_reference/rollup.py": "e00dc215dfbe2b8dbe7e6ae91dc48ffff74e79ef2ffb7bdafaebb1f50a4ceef2"
+        },
+        "source_sha256": "e15c3450ccb1af475280183fb1451197fd158433538b77b15993352e4aed488a",
+        "untracked_source_files": [
+          "keep_reference/__init__.py",
+          "keep_reference/__main__.py",
+          "keep_reference/bundle.py",
+          "keep_reference/config.py",
+          "keep_reference/counts.py",
+          "keep_reference/fixture.py",
+          "keep_reference/histories.py",
+          "keep_reference/io.py",
+          "keep_reference/ontology.py",
+          "keep_reference/pipeline.py",
+          "keep_reference/rollup.py"
+        ]
+      },
+      "mapping_contract": {
+        "icd_source_validity": "include_retired_sources",
+        "maps_to_validity": "blank_invalid_reason",
+        "target_classification_stage": "rollup",
+        "target_eligibility": "all_positive_maps_to_target_ids",
+        "version": "keep-reference-raw-mapping-v2"
+      },
+      "runtime": {
+        "packages": {
+          "dask": "2026.8.0",
+          "narwhals": "2.28.0",
+          "nbclient": "0.11.0",
+          "numpy": "2.3.5",
+          "polars": "1.35.2",
+          "pyhealth": "2.1.0",
+          "torch": "2.15.0"
+        },
+        "python": "3.12.12"
+      },
+      "status": "equal",
+      "timestamp_contract": {
+        "excess_fractional_precision": "reject_before_parsing",
+        "precision": "microseconds",
+        "timezone": "naive_only"
+      }
+    }
+  },
+  "claim": "Probe compatibility only; no author-artifact or published-result claim",
+  "commands": [
+    ".venv-preprocessing/bin/python -m pytest -q tests/test_reference.py tests/test_contracts.py -k 'not released_glove_checkpoint' --junitxml=.keep-work/reference-feedback-tests.xml",
+    ".venv-reference/bin/python scripts/check_reference_etl_compatibility.py --etl-checkout ETL_CHECKOUT --etl-python ETL_PYTHON --pyhealth-checkout PINNED_PYHEALTH_CHECKOUT --keep-python .venv-reference/bin/python --output .keep-work/etl-feedback-compatibility"
+  ],
+  "feedback_source": "Latest review in Plan KEEP OG API and notebook",
+  "input_kind": "generated_synthetic_only",
+  "ownership": "Only KEEP source and generated outputs in this checkout changed; ETL/PyHealth source and their existing outputs were read-only.",
+  "passed": true,
+  "script_parameters": "The three uppercase tokens denote explicitly supplied public sibling checkout/interpreter locations; local paths are omitted.",
+  "test_scope": "reference tests plus affected nontraining preparation contracts; one legacy model test deselected",
+  "test_suite": {
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0,
+    "tests": 56
+  },
+  "timestamp_probe_scope": "KEEP reference only; the read-only ETL adapter currently accepts whole-second datetimes only",
+  "timestamps": [
+    {
+      "status": "rejected"
+    },
+    {
+      "status": "rejected"
+    },
+    {
+      "status": "accepted",
+      "value": "2020-01-01T00:00:00.123456"
+    }
+  ]
+}
