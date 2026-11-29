@@ -2,6 +2,7 @@
 
 import csv
 import json
+import math
 import os
 import subprocess
 import sys
@@ -12,6 +13,13 @@ from pathlib import Path
 import pytest
 
 from keep_reference import build, compute, load_bundle, load_config, validate_bundle
+from keep_reference.bundle import (
+    _edges,
+    _graph_consumers,
+    _matrix_consumers,
+    _nodes,
+    write_payloads,
+)
 from keep_reference.config import checked_settings
 from keep_reference.counts import count_cooccurrence
 from keep_reference.fixture import generate_fixture
@@ -49,6 +57,223 @@ def rewrite_input(config, name, change):
         )
         writer.writeheader()
         writer.writerows(rows)
+
+
+def rewrite_bundle(directory, data):
+    """Refresh transport digests so negative tests reach semantic validation."""
+    digests = write_payloads(
+        directory, data.tables, data.histories, data.rolled_histories, data.patient_presence
+    )
+    data.manifest["artifacts"] = digests
+    for info in data.manifest["boundaries"].values():
+        info["output_sha256"] = {name: digests[name] for name in info["output_sha256"]}
+    (directory / "manifest.json").write_text(json.dumps(data.manifest))
+
+
+def test_graph_root_correction_preserves_counting_payloads(bundle):
+    data = load_bundle(bundle)
+    root = data.manifest["settings"]["root"]
+    assert data.manifest["settings"]["graph_include_root"] is True
+    assert data.manifest["settings"]["include_root"] is False
+    nodes = _nodes(data.tables["concepts.tsv"])
+    assert nodes[root]["root_depth"] == 0
+    assert set(nodes) - {root} == set(EXPECTED["concept_ids"])
+    assert data.manifest["row_concept_ids"] == EXPECTED["concept_ids"]
+    assert data.manifest["column_concept_ids"] == EXPECTED["concept_ids"]
+    assert all(row["target_id"] != root for row in data.tables["rollup.tsv"])
+    assert all(root not in row["concept_ids"] for row in data.patient_presence)
+    assert {
+        name: data.manifest["artifacts"][name] for name in EXPECTED["unchanged_payload_sha256"]
+    } == EXPECTED["unchanged_payload_sha256"]
+
+
+def test_hand_derived_diamond_and_disconnected_graph_consumers():
+    nodes = {
+        c: {"root_depth": depth} for c, depth in [("1", 0), ("2", 1), ("3", 1), ("4", 2), ("5", 2)]
+    }
+    graph = _graph_consumers(nodes, {("1", "2"), ("1", "3"), ("2", "4"), ("3", "4")})
+    assert graph["ancestors"] == {
+        "1": {"1"},
+        "2": {"1", "2"},
+        "3": {"1", "3"},
+        "4": {"1", "2", "3", "4"},
+        "5": {"5"},
+    }
+    assert graph["subsumer_counts"] == {"1": 4, "2": 2, "3": 2, "4": 1, "5": 1}
+    expected_ic = {
+        "1": -math.log(4 / 5),
+        "2": -math.log(2 / 5),
+        "3": -math.log(2 / 5),
+        "4": math.log(5),
+        "5": math.log(5),
+    }
+    for code, expected in expected_ic.items():
+        assert math.isclose(graph["ic"][code], expected, rel_tol=1e-12, abs_tol=1e-12)
+    assert graph["summary"] == {
+        "node_count": 5,
+        "edge_count": 4,
+        "isolate_count": 1,
+        "declared_depth_counts": {0: 1, 1: 2, 2: 2},
+    }
+
+
+@pytest.mark.parametrize(
+    "prefix,denominator,expected_counts",
+    [
+        (
+            "",
+            9,
+            {
+                "4274025": 7,
+                "10": 6,
+                "20": 5,
+                "30": 4,
+                "40": 3,
+                "100": 1,
+                "300": 1,
+                "200": 1,
+                "250": 1,
+            },
+        ),
+        (
+            "uncut_",
+            11,
+            {
+                "4274025": 8,
+                "10": 7,
+                "20": 6,
+                "30": 5,
+                "40": 4,
+                "100": 2,
+                "300": 2,
+                "200": 1,
+                "250": 1,
+                "900": 1,
+                "990": 1,
+            },
+        ),
+    ],
+)
+def test_fixture_direct_graph_consumers(bundle, prefix, denominator, expected_counts):
+    data = load_bundle(bundle)
+    nodes = _nodes(data.tables[prefix + "concepts.tsv"])
+    graph = _graph_consumers(nodes, _edges(data.tables[prefix + "edges.tsv"], nodes))
+    assert graph["subsumer_counts"] == expected_counts
+    for code, count in expected_counts.items():
+        assert math.isclose(
+            graph["ic"][code], -math.log(count / denominator), rel_tol=1e-12, abs_tol=1e-12
+        )
+    assert graph["ancestors"]["250"] == {"250"}
+    if prefix:
+        assert graph["ancestors"]["990"] == {"990"}  # Closure links are separate.
+        assert graph["ancestors"]["900"] == {"4274025", "10", "20", "30", "40", "100", "300", "900"}
+
+
+def test_canonical_matrix_consumer_tuples_and_zero_rows(bundle):
+    data = load_bundle(bundle)
+    consumer = _matrix_consumers(data)
+    expected = [
+        (first, second, count, math.log(count), (count / 50) ** 0.75)
+        for i, first in enumerate(EXPECTED["concept_ids"])
+        for j, second in enumerate(EXPECTED["concept_ids"])
+        if (count := EXPECTED["matrix"][i][j]) > 0
+    ]
+    assert len(consumer["canonical_nonzero_tuples"]) == 37
+    for actual, wanted in zip(consumer["canonical_nonzero_tuples"], expected, strict=True):
+        assert actual[:3] == wanted[:3]
+        assert math.isclose(actual[3], wanted[3], rel_tol=1e-12, abs_tol=1e-12)
+        assert math.isclose(actual[4], wanted[4], rel_tol=1e-12, abs_tol=1e-12)
+    assert consumer["summary"]["zero_row_count"] == 1
+    assert consumer["summary"]["count_one_entries"] == 1
+    assert ("200", "200", 1, 0.0, (1 / 50) ** 0.75) in expected
+    assert not any("250" in row[:2] for row in expected)
+    # The fixed weighting convention saturates at and above x_max.
+    for population in (50, 100):
+        probe = replace(
+            data,
+            manifest=data.manifest
+            | {
+                "patient_ids": list(map(str, range(population))),
+                "row_concept_ids": ["10"],
+                "column_concept_ids": ["10"],
+            },
+            tables=data.tables
+            | {"counts.tsv": [{"row": "0", "column": "0", "count": str(population)}]},
+            patient_presence=[
+                {"patient_id": str(i), "concept_ids": ["10"]} for i in range(population)
+            ],
+        )
+        assert _matrix_consumers(probe)["canonical_nonzero_tuples"][0][4] == 1.0
+
+
+@pytest.mark.parametrize(
+    "corruption,message",
+    [
+        ("missing_marker", "settings"),
+        ("missing_root", "graph"),
+        ("root_depth", "graph"),
+        ("root_target", "source/target"),
+        ("root_presence", "presence"),
+        ("missing_row", "axes"),
+        ("duplicate_row", "axes"),
+        ("duplicate_column", "axes"),
+        ("root_axis", "axes"),
+        ("missing_edge", "direct edges"),
+        ("reversed_edge", "direct edges"),
+        ("symmetry", "symmetry"),
+        ("prevalence", "prevalence diagonal"),
+        ("bounds", "bounds"),
+        ("drop_count_one", "prevalence diagonal"),
+        ("negative_coordinate", "coordinates"),
+        ("duplicate_coordinate", "coordinates"),
+    ],
+)
+def test_semantic_consumer_corruption_with_refreshed_checksums(bundle, corruption, message):
+    data = load_bundle(bundle)
+    if corruption == "missing_marker":
+        del data.manifest["settings"]["graph_include_root"]
+    elif corruption == "missing_root":
+        data.tables["concepts.tsv"].pop()  # Numeric order puts root last.
+    elif corruption == "root_depth":
+        data.tables["concepts.tsv"][-1]["root_depth"] = "1"
+    elif corruption == "root_target":
+        data.tables["rollup.tsv"][0]["target_id"] = "4274025"
+    elif corruption == "root_presence":
+        data.patient_presence[0]["concept_ids"].append("4274025")
+    elif corruption in {"missing_row", "duplicate_row", "duplicate_column", "root_axis"}:
+        axis = data.manifest[
+            "column_concept_ids" if corruption == "duplicate_column" else "row_concept_ids"
+        ]
+        if corruption == "missing_row":
+            axis.remove("250")  # A zero row is still required vocabulary.
+        else:
+            axis[-1] = "4274025" if corruption == "root_axis" else axis[0]
+    elif corruption == "missing_edge":
+        data.tables["edges.tsv"].pop()
+    elif corruption == "reversed_edge":
+        edge = data.tables["edges.tsv"][-1]
+        edge["parent_id"], edge["child_id"] = edge["child_id"], edge["parent_id"]
+    elif corruption == "prevalence":
+        data.tables["counts.tsv"][0]["count"] = "1"
+    elif corruption == "drop_count_one":
+        data.tables["counts.tsv"] = [
+            r for r in data.tables["counts.tsv"] if (r["row"], r["column"]) != ("5", "5")
+        ]
+    elif corruption == "symmetry":
+        data.tables["counts.tsv"] = [
+            r for r in data.tables["counts.tsv"] if (r["row"], r["column"]) != ("0", "1")
+        ]
+    elif corruption == "bounds":
+        for row in data.tables["counts.tsv"]:
+            if (row["row"], row["column"]) in {("0", "1"), ("1", "0")}:
+                row["count"] = "3"
+    elif corruption == "negative_coordinate":
+        data.tables["counts.tsv"][0]["row"] = "-1"
+    else:
+        data.tables["counts.tsv"].append(dict(data.tables["counts.tsv"][0]))
+    rewrite_bundle(bundle, data)
+    with pytest.raises(ValueError, match=message):
+        load_bundle(bundle)
 
 
 def test_four_boundary_native_outputs_match_hand_derivation(config, bundle):
@@ -132,7 +357,7 @@ def test_no_shared_algorithms_or_pyhealth_available_in_reference_process(config,
     code = """import importlib.abc, runpy, sys
 class Block(importlib.abc.MetaPathFinder):
  def find_spec(self, fullname, path=None, target=None):
-  if fullname.split('.')[0] in {'pyhealth','keep_preprocessing','torch','numpy','polars','pandas'}:
+  if fullname.split('.')[0] in {'pyhealth','keep_preprocessing','torch','numpy','polars','pandas','networkx'}:
    raise ImportError('blocked dependency')
 sys.meta_path.insert(0, Block())
 sys.argv=['keep_reference','build','--config',sys.argv[1],'--output',sys.argv[2]]
@@ -243,8 +468,7 @@ def test_honest_independent_axis_permutations_decode_correctly(config, bundle):
     presence, triples = count_cooccurrence(
         data.rolled_histories, data.manifest["patient_ids"], rows, columns
     )
-    nodes = {r["concept_id"]: r for r in data.tables["concepts.tsv"]}
-    data.tables["concepts.tsv"] = [nodes[code] | {"row_id": str(i)} for i, code in enumerate(rows)]
+    # Graph native order is independent of either matrix axis, and includes root.
     data.tables["counts.tsv"] = [{k: str(v) for k, v in t.items()} for t in triples]
     data.manifest["row_concept_ids"], data.manifest["column_concept_ids"] = rows, columns
     assert validate_bundle(data)["valid"]
@@ -357,6 +581,63 @@ def test_vocabulary_zero_sentinel_does_not_change_reference_outputs(config, tmp_
     assert with_sentinel.manifest["artifacts"] == original.manifest["artifacts"]
 
 
+def test_combined_vocabulary_only_zero_sentinel_rows(config, tmp_path):
+    original = build(config, tmp_path / "original")
+    rewrite_input(
+        config,
+        "CONCEPT",
+        lambda rows: (
+            rows
+            + [
+                rows[0]
+                | {
+                    "concept_id": "0",
+                    "concept_name": "No matching concept",
+                    "concept_code": "0",
+                }
+            ]
+        ),
+    )
+    rewrite_input(
+        config,
+        "CONCEPT_ANCESTOR",
+        lambda rows: (
+            rows
+            + [
+                {
+                    "ancestor_concept_id": a,
+                    "descendant_concept_id": d,
+                    "min_levels_of_separation": n,
+                    "max_levels_of_separation": n,
+                }
+                for a, d, n in [("0", "0", "0"), ("0", "10", "1"), ("10", "0", "1")]
+            ]
+        ),
+    )
+    rewrite_input(
+        config,
+        "CONCEPT_RELATIONSHIP",
+        lambda rows: (
+            rows
+            + [
+                {
+                    "concept_id_1": a,
+                    "concept_id_2": b,
+                    "relationship_id": "Is a",
+                    "invalid_reason": "",
+                }
+                for a, b in [("0", "10"), ("10", "0")]
+            ]
+        ),
+    )
+    sentinel = build(config, tmp_path / "sentinel")
+    assert sentinel.manifest["artifacts"] == original.manifest["artifacts"]
+    assert (
+        validate_bundle(sentinel)["consumer_summary"]
+        == validate_bundle(original)["consumer_summary"]
+    )
+
+
 def test_raw_reader_preserves_opaque_ids_and_rejects_conflicts(config):
     def modify(rows):
         p1 = next(r for r in rows if r["person_id"] == "1")
@@ -396,6 +677,7 @@ def test_missing_time_fallback_and_invalid_datetime_never_silently_truncated(con
         {"max_depth": True},
         {"path_source": "unknown"},
         {"include_root": True},
+        {"graph_include_root": False},
     ],
 )
 def test_unknown_or_unsupported_settings_are_not_silently_ignored(change):
@@ -411,6 +693,7 @@ def test_explicit_cohort_empty_cohort_and_zero_vocabulary(config, tmp_path):
     assert not empty.histories and not empty.patient_presence and not empty.tables["counts.tsv"]
     zero = build(replace(config, settings=checked_settings({"max_depth": 0})), tmp_path / "zero")
     assert zero.manifest["matrix_shape"] == [0, 0] and not zero.tables["counts.tsv"]
+    assert [r["concept_id"] for r in zero.tables["concepts.tsv"]] == ["4274025"]
     with pytest.raises(ValueError, match="unknown patient"):
         compute(replace(config, patient_ids=("missing",)))
 

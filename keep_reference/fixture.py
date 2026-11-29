@@ -128,6 +128,8 @@ CONCEPT_ANCESTOR = "vocabulary/CONCEPT_ANCESTOR.csv"
 VOCABULARY = "vocabulary/VOCABULARY.csv"
 
 [settings]
+include_root = false
+graph_include_root = true
 max_depth = 5
 target_policy = "all_retained"
 path_source = "closure"

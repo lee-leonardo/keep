@@ -126,11 +126,12 @@ def build(config, output, *, expected_checkout=None):
         return [{"parent_id": p, "child_id": c, "relation": "is_a"} for p, c in pairs]
 
     retained = set(ontology.retained_ids)
+    graph_nodes = retained | {config.settings["root"]}
     tables = {
-        "concepts.tsv": nodes(ontology.retained_ids),
+        "concepts.tsv": nodes(sorted(graph_nodes, key=int)),
         "uncut_concepts.tsv": nodes(sorted(ontology.depths, key=int)),
         "edges.tsv": edges(
-            (p, c) for p, c in ontology.direct_edges if p in retained and c in retained
+            (p, c) for p, c in ontology.direct_edges if p in graph_nodes and c in graph_nodes
         ),
         "uncut_edges.tsv": edges(ontology.direct_edges),
         "closure_links.tsv": [

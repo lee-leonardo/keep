@@ -4,6 +4,8 @@ Validation establishes internal consistency, never cross-implementation parity.
 """
 
 import json
+import math
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -109,6 +111,78 @@ def _edges(rows, nodes):
     return result
 
 
+def _graph_consumers(nodes, edges):
+    """Compute direct-graph ancestors and descendant-or-self subsumer counts.
+
+    Closure depths are metadata, not permission to invent graph edges.
+    """
+    require_dag(nodes, edges)
+    children = defaultdict(set)
+    indegree = dict.fromkeys(nodes, 0)
+    incident = set()
+    for parent, child in edges:
+        children[parent].add(child)
+        indegree[child] += 1
+        incident.update((parent, child))
+    ancestors = {code: {code} for code in nodes}
+    ready = [code for code in nodes if indegree[code] == 0]
+    while ready:
+        parent = ready.pop()
+        for child in children[parent]:
+            ancestors[child].update(ancestors[parent])
+            indegree[child] -= 1
+            if indegree[child] == 0:
+                ready.append(child)
+    subsumers = Counter(a for lineage in ancestors.values() for a in lineage)
+    ic = {code: -math.log(subsumers[code] / len(nodes)) for code in nodes}
+    return {
+        "ancestors": ancestors,
+        "subsumer_counts": dict(subsumers),
+        "ic": ic,
+        "summary": {
+            "node_count": len(nodes),
+            "edge_count": len(edges),
+            "isolate_count": len(nodes.keys() - incident),
+            "declared_depth_counts": dict(
+                sorted(Counter(metadata["root_depth"] for metadata in nodes.values()).items())
+            ),
+        },
+    }
+
+
+def _matrix_consumers(bundle):
+    """Validate consumer invariants; retain every positive entry and full axes.
+
+    Weighting is a fixed analysis convention, not released trainer parity.
+    """
+    counts = bundle.counts_by_concept()
+    prevalence = Counter(c for row in bundle.patient_presence for c in row["concept_ids"])
+    rows = bundle.manifest["row_concept_ids"]
+    population = len(bundle.manifest["patient_ids"])
+    if any(counts.get((c, c), 0) != prevalence[c] for c in rows):
+        raise ValueError("Raw matrix prevalence diagonal disagrees with patient presence")
+    for (first, second), count in counts.items():
+        if count != counts.get((second, first), 0):
+            raise ValueError("Raw matrix symmetry is violated")
+        if not 0 <= count <= min(prevalence[first], prevalence[second]) <= population:
+            raise ValueError("Raw matrix patient prevalence bounds are violated")
+    canonical = [
+        (first, second, count, math.log(count), min((count / 50) ** 0.75, 1.0))
+        for (first, second), count in sorted(
+            counts.items(), key=lambda item: tuple(map(int, item[0]))
+        )
+    ]
+    return {
+        "canonical_nonzero_tuples": canonical,
+        "summary": {
+            "nonzero_count": len(canonical),
+            "zero_row_count": sum(prevalence[c] == 0 for c in rows),
+            "count_one_entries": sum(count == 1 for count in counts.values()),
+            "weighting": {"x_max": 50, "alpha": 0.75, "convention": "fixed_analysis"},
+        },
+    }
+
+
 def validate_bundle(bundle):
     """Accept a loaded bundle or directory. Raise on incomplete/corrupt structures."""
     if not isinstance(bundle, BoundaryBundle):
@@ -144,11 +218,12 @@ def validate_bundle(bundle):
     if patients != sorted(set(patients)) or any(opaque_id(p) != p for p in patients):
         raise ValueError("Invalid full patient membership")
     retained, uncut = _nodes(tables["concepts.tsv"]), _nodes(tables["uncut_concepts.tsv"])
-    expected_retained = {
+    counting = {
         c: metadata
         for c, metadata in uncut.items()
         if c != settings["root"] and metadata["root_depth"] <= settings["max_depth"]
     }
+    expected_retained = counting | {settings["root"]: uncut.get(settings["root"])}
     if retained != expected_retained or uncut.get(settings["root"], {}).get("root_depth") != 0:
         raise ValueError("Retained graph does not match the declared uncut depth profile")
     direct, all_direct = (
@@ -167,9 +242,10 @@ def validate_bundle(bundle):
         require_dag(uncut, all_direct | links)
     rows, columns = m["row_concept_ids"], m["column_concept_ids"]
     if (
-        rows != list(retained)
+        len(set(rows)) != len(rows)
         or len(set(columns)) != len(columns)
-        or set(columns) != set(rows)
+        or set(rows) != counting.keys()
+        or set(columns) != counting.keys()
         or m["matrix_shape"] != [len(rows), len(columns)]
     ):
         raise ValueError("Matrix axes require complete independent native ID maps")
@@ -186,7 +262,7 @@ def validate_bundle(bundle):
     targets = {code: set() for code in sources}
     for pair in tables["rollup.tsv"]:
         source, target = pair["source_id"], pair["target_id"]
-        if source not in targets or target not in retained or target in targets[source]:
+        if source not in targets or target not in counting or target in targets[source]:
             raise ValueError("Invalid roll-up source/target pair")
         targets[source].add(target)
     allowed_reasons = {
@@ -206,7 +282,7 @@ def validate_bundle(bundle):
         expected_depth = str(uncut[code]["root_depth"]) if code in uncut else ""
         if row["root_depth"] != expected_depth:
             raise ValueError("Source depth disagrees with the uncut graph")
-        if code in retained and (targets[code] != {code} or semantic_reason != "retained"):
+        if code in counting and (targets[code] != {code} or semantic_reason != "retained"):
             raise ValueError("Retained sources require identity mapping")
     native = {}
     observed = set()
@@ -256,17 +332,32 @@ def validate_bundle(bundle):
     if bundle.patient_presence != presence:
         raise ValueError("Patient presence disagrees with diagnosis occurrences")
     actual = []
+    coordinates = set()
     for row in tables["counts.tsv"]:
         converted = {key: int(value) for key, value in row.items()}
         if any(str(converted[k]) != v for k, v in row.items()) or converted["count"] <= 0:
             raise ValueError("Raw matrix requires positive integer sparse triples")
+        coordinate = (converted["row"], converted["column"])
+        if (
+            not 0 <= coordinate[0] < len(rows)
+            or not 0 <= coordinate[1] < len(columns)
+            or coordinate in coordinates
+        ):
+            raise ValueError("Raw matrix requires unique in-range native coordinates")
+        coordinates.add(coordinate)
         actual.append(converted)
+    matrix_consumers = _matrix_consumers(bundle)
     if actual != triples:
         raise ValueError("Raw matrix disagrees with full-history patient counts")
     return {
         "schema_version": SCHEMA_VERSION,
         "valid": True,
         "boundary_status": {name: "internally_consistent" for name in BOUNDARIES},
+        "consumer_summary": {
+            "filtered_graph": _graph_consumers(retained, direct)["summary"],
+            "uncut_graph": _graph_consumers(uncut, all_direct)["summary"],
+            "matrix": matrix_consumers["summary"],
+        },
     }
 
 

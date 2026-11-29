@@ -2,7 +2,7 @@
 patient_ids = ["1", "2", "3", "4", "5", "6"]
 concept_ids = ["10", "20", "30", "40", "100", "200", "250", "300"]
 depths = [1, 2, 3, 4, 5, 5, 5, 5]
-retained_edges = [["10", "20"], ["20", "30"], ["30", "40"], ["40", "100"], ["40", "300"]]
+retained_edges = [["10", "20"], ["20", "30"], ["30", "40"], ["40", "100"], ["40", "300"], ["4274025", "10"]]
 X_all_retained = ["10", "20", "30", "40", "100", "300"]
 X_first_retained = ["100", "300"]
 Y_closure_all_retained = ["10", "20", "30", "40", "200"]
@@ -21,3 +21,12 @@ matrix = [
   [0,0,0,0,0,0,0,0],
   [2,2,2,2,2,0,0,2],
 ]
+
+# Pre-correction payload fingerprints at 42fb7ca; graph-only change preserves these.
+[unchanged_payload_sha256]
+"histories.jsonl" = "97e7eb960c3bd87c90c1d05cb68dece660d6ab42c198055a45ceb97cd7349832"
+"rollup.tsv" = "2914673b1e11f0740d093fd7722bdaf16a1cf14061c4fd6bf2f9192facc6bd82"
+"rollup_status.tsv" = "87caf4dfdeecd794c8ef97a4946e4a93418eb2c707c4ca9ca6e1b842d9914d4a"
+"rolled_histories.jsonl" = "6129bb9ea3ed234b39b7b52fbfa63f329d68774906af99e50df6020f6e6eb245"
+"patient_presence.jsonl" = "90b7eb87bee583393b9cb59f33d2cfcab8d488b7135a6592b1db236a2300cd8b"
+"counts.tsv" = "b563cecbc216bc75872782397656dc15b364eda0e378a43fdf15c1c9efee41f0"

@@ -38,6 +38,7 @@ DEFAULT_SETTINGS = {
     "target_policy": "all_retained",
     "path_source": "closure",
     "include_root": False,
+    "graph_include_root": True,
     "orphan_rescue": False,
     "concept_filter": "active_standard_snomed_condition",
     "edge_direction": "parent_to_child",
